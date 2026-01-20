@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collapsible Sidebar</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    height:100vh;
+    background:#1a1d2e;
+    overflow-x:hidden;
+}
+
+/* ================= LAYOUT ================= */
+.app{
+    display:flex;
+    height:100vh;
+    position:relative;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar{
+    width:240px;
+    background:linear-gradient(180deg,#14172a,#0e1020);
+    color:#fff;
+    transition:.35s cubic-bezier(0.4, 0, 0.2, 1);
+    display:flex;
+    flex-direction:column;
+    z-index:100;
+    height:100%;
+    position:relative;
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+
+.sidebar.collapsed{
+    width:72px;
+}
+
+/* LOGO */
+.logo{
+    padding:18px;
+    font-size:18px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    white-space:nowrap;
+    min-height:64px;
+}
+.logo .icon{
+    font-size:24px;
+    flex-shrink:0;
+}
+.sidebar.collapsed .logo span{
+    opacity:0;
+    width:0;
+    overflow:hidden;
+}
+
+/* MENU */
+.menu{
+    flex:1;
+    padding-top:10px;
+}
+
+.menu-title{
+    font-size:11px;
+    color:#6c7190;
+    padding:10px 20px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    white-space:nowrap;
+    transition:opacity 0.2s;
+}
+.sidebar.collapsed .menu-title{
+    opacity:0;
+    height:0;
+    padding:0;
+    margin:0;
+}
+
+.menu a{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:12px 20px;
+    color:#b8bddb;
+    text-decoration:none;
+    position:relative;
+    white-space:nowrap;
+    transition:all 0.2s;
+    margin:2px 10px;
+    border-radius:8px;
+}
+
+.menu a:hover{
+    background:#1f2340;
+    color:#fff;
+}
+
+.menu a.active{
+    background:#667eea;
+    color:#fff;
+}
+
+.sidebar.collapsed .menu a{
+    justify-content:center;
+    padding:12px 0;
+    margin:2px 16px;
+}
+.sidebar.collapsed .menu a span{
+    opacity:0;
+    width:0;
+    overflow:hidden;
+}
+
+/* TOOLTIP */
+.sidebar.collapsed .menu a::after{
+    content:attr(data-title);
+    position:absolute;
+    left:calc(100% + 10px);
+    top:50%;
+    transform:translateY(-50%);
+    background:#1a1d2e;
+    padding:8px 12px;
+    border-radius:6px;
+    font-size:12px;
+    opacity:0;
+    white-space:nowrap;
+    pointer-events:none;
+    z-index:1000;
+    box-shadow:0 4px 12px rgba(0,0,0,0.2);
+    transition:opacity 0.2s;
+    color:#fff;
+    border:1px solid #2a2d3e;
+}
+.sidebar.collapsed .menu a:hover::after{
+    opacity:1;
+    transition-delay:0.3s;
+}
+
+/* BOTTOM */
+.bottom{
+    border-top:1px solid #2a2d3e;
+    padding:10px 0;
+    margin-top:auto;
+}
+
+.bottom a{
+    display:flex;
+    gap:14px;
+    padding:12px 20px;
+    color:#b8bddb;
+    text-decoration:none;
+    white-space:nowrap;
+    transition:all 0.2s;
+    margin:2px 10px;
+    border-radius:8px;
+}
+
+.bottom a:hover{
+    background:#1f2340;
+    color:#fff;
+}
+
+.profile{
+    display:flex;
+    gap:10px;
+    padding:16px;
+    align-items:center;
+}
+.avatar{
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    font-weight:bold;
+}
+.profile-info{
+    transition:opacity 0.2s;
+}
+.sidebar.collapsed .profile-info{
+    opacity:0;
+    width:0;
+    overflow:hidden;
+}
+
+/* ================= TOGGLE BUTTON ================= */
+.toggle{
+    position:absolute;
+    top:20px;
+    left:240px;
+    transform:translateX(-50%);
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:#667eea;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:all .35s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index:101;
+    font-size:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.2);
+    border:2px solid #1a1d2e;
+}
+
+.sidebar.collapsed ~ .toggle{
+    left:72px;
+}
+
+.toggle:hover{
+    background:#5a6fd8;
+    transform:translateX(-50%) scale(1.1);
+}
+
+/* ================= MAIN ================= */
+.main{
+    flex:1;
+    background:#f0f2f5;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    overflow-y:auto;
+    transition:all .35s ease;
+}
+
+/* MAIN BODY CONTENT */
+.main-body{
+    background:#fff;
+    padding:40px;
+    border-radius:16px;
+    max-width:420px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.main-body h1{
+    margin-bottom:16px;
+    color:#1a1d2e;
+}
+.main-body p{
+    color:#555;
+    margin-bottom:12px;
+    line-height:1.5;
+}
+.main-body strong{
+    color:#667eea;
+}
+
+/* ================= RESPONSIVE STYLES ================= */
+@media (max-width: 1024px) {
+    .sidebar:not(.collapsed) ~ .main {
+        margin-left:0;
+    }
+    
+    .toggle {
+        left:20px;
+        top:20px;
+        transform:none;
+    }
+    
+    .sidebar.collapsed ~ .toggle {
+        left:20px;
+    }
+    
+    .sidebar:not(.collapsed) {
+        position:fixed;
+        left:0;
+        top:0;
+        height:100%;
+        box-shadow:4px 0 20px rgba(0,0,0,0.3);
+    }
+    
+    .sidebar.collapsed {
+        position:fixed;
+        left:-100px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width:100%;
+        max-width:280px;
+    }
+    
+    .sidebar:not(.collapsed) ~ .toggle {
+        left:calc(280px - 14px);
+    }
+    
+    .main-body {
+        padding:30px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-body {
+        padding:25px 15px;
+    }
+    
+    .main-body h1 {
+        font-size:24px;
+    }
+    
+    .toggle {
+        width:36px;
+        height:36px;
+        font-size:14px;
+    }
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.main-body {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* ================= SCROLLBAR ================= */
+.sidebar::-webkit-scrollbar {
+    width:4px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background:rgba(255,255,255,0.05);
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background:#667eea;
+    border-radius:4px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar collapsed" id="sidebar">
+
+        <div class="logo">
+            <div class="icon">🟦</div>
+            <span>Aadil Manzoor</span>
+        </div>
+
+        <nav class="menu">
+            <div class="menu-title">MAIN</div>
+            <a href="#" data-title="Home" class="active">🏠 <span>Home</span></a>
+            <a href="#" data-title="Orders">📦 <span>Orders</span></a>
+            <a href="#" data-title="Documents">📄 <span>Documentation</span></a>
+            <a href="#" data-title="Map">🗺️ <span>Map Overview</span></a>
+            <a href="#" data-title="Stats">📊 <span>Statistics</span></a>
+
+            <div class="menu-title">COMMUNICATION</div>
+            <a href="#" data-title="Chat">💬 <span>Communication</span></a>
+            <a href="#" data-title="Users">👥 <span>Couriers</span></a>
+        </nav>
+
+        <div class="bottom">
+            <a href="#" data-title="Settings">⚙️ <span>Settings</span></a>
+            <a href="#" data-title="Help">❓ <span>Help</span></a>
+
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div class="profile-info">
+                    <strong>Aadil</strong><br>
+                    <small>Online</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- TOGGLE -->
+    <div class="toggle" id="toggle">❯</div>
+
+    <!-- MAIN -->
+    <main class="main">
+        <div class="main-body">
+            <h1>Name Aadil</h1>
+            <p><strong>Designed & Developed by</strong></p>
+            <p>Aadil Manzoor</p>
+            <p>🌐 Aadilmanzoor.com</p>
+            <p>📧 Aadilmanzoor729@gmail.com</p>
+            <p style="margin-top:20px; font-size:14px; color:#888;">
+                The sidebar automatically collapses/expands based on screen size. 
+                <br>Try resizing your browser window!
+            </p>
+        </div>
+    </main>
+
+</div>
+
+<script>
+const sidebar = document.getElementById("sidebar");
+const toggle = document.getElementById("toggle");
+const menuItems = document.querySelectorAll('.menu a');
+const mediaQuery = window.matchMedia('(max-width: 1024px)');
+
+// Function to handle sidebar state
+function updateSidebarState() {
+    if (mediaQuery.matches) {
+        // Mobile/Tablet: Always collapsed by default
+        sidebar.classList.add('collapsed');
+        toggle.textContent = "❯";
+    } else {
+        // PC: Check localStorage for user preference
+        const savedState = localStorage.getItem('sidebarCollapsed');
+        if (savedState === 'true') {
+            sidebar.classList.add('collapsed');
+            toggle.textContent = "❯";
+        } else {
+            sidebar.classList.remove('collapsed');
+            toggle.textContent = "❮";
+        }
+    }
+}
+
+// Toggle sidebar function
+function toggleSidebar() {
+    sidebar.classList.toggle("collapsed");
+    toggle.textContent = sidebar.classList.contains("collapsed") ? "❯" : "❮";
+    
+    // Save state for PC
+    if (!mediaQuery.matches) {
+        localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+    }
+}
+
+// Set active menu item
+function setActiveMenuItem(e) {
+    if (e.target.tagName === 'A') {
+        menuItems.forEach(item => item.classList.remove('active'));
+        e.target.classList.add('active');
+    }
+}
+
+// Event Listeners
+toggle.onclick = toggleSidebar;
+
+// Menu item click
+menuItems.forEach(item => {
+    item.addEventListener('click', setActiveMenuItem);
+});
+
+// Handle window resize
+window.addEventListener('resize', updateSidebarState);
+
+// Auto-hide/show sidebar on PC based on mouse position
+let hoverTimeout;
+if (!mediaQuery.matches) {
+    sidebar.addEventListener('mouseenter', () => {
+        if (sidebar.classList.contains('collapsed')) {
+            clearTimeout(hoverTimeout);
+            hoverTimeout = setTimeout(() => {
+                sidebar.classList.remove('collapsed');
+                toggle.textContent = "❮";
+            }, 300);
+        }
+    });
+
+    sidebar.addEventListener('mouseleave', () => {
+        if (!sidebar.classList.contains('collapsed')) {
+            clearTimeout(hoverTimeout);
+            hoverTimeout = setTimeout(() => {
+                sidebar.classList.add('collapsed');
+                toggle.textContent = "❯";
+                localStorage.setItem('sidebarCollapsed', 'true');
+            }, 500);
+        }
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', updateSidebarState);
+
+// Auto-expand sidebar on PC after a delay (for better UX)
+if (!mediaQuery.matches) {
+    setTimeout(() => {
+        if (sidebar.classList.contains('collapsed')) {
+            sidebar.classList.remove('collapsed');
+            toggle.textContent = "❮";
+            localStorage.setItem('sidebarCollapsed', 'false');
+        }
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
